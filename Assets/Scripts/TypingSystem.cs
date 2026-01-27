@@ -29,7 +29,7 @@ public class TypingSystem : MonoBehaviour
         }
         else
         {
-
+            HandleTypeIncorrect();
         }
     }
 
@@ -48,6 +48,17 @@ public class TypingSystem : MonoBehaviour
 
     private void HandleTypeIncorrect()
     {
-        
+        if(currentIndex == 0)
+        {
+            Debug.Log("Player Get DAMAGE");
+            currentWordProgression = "";
+            return;
+        }
+        else
+        {
+            currentIndex--;
+            currentWordProgression = currentWordProgression.Remove(currentWordProgression.Length - 1, 1);
+            Debug.Log(currentWordProgression);
+        }
     }
 }
