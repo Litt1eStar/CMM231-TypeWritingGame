@@ -1,11 +1,25 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class Monster : MonoBehaviour
 {
+    public event Action OnWordListChanged;
+
     public List<string> wordList = new List<string>();
     private SpriteRenderer sr;
     private Color originalColor;
+
+    [SerializeField] private MonsterWorldUI wordUI;
+
+    private void Start()
+    {
+        if (wordUI != null)
+        {
+            wordUI.Init(this);
+            OnWordListChanged += wordUI.UpdateUI;
+        }
+    }
 
     private void Awake()
     {
@@ -30,6 +44,8 @@ public class Monster : MonoBehaviour
         if (wordList.Count > 0)
             wordList.RemoveAt(0);
 
+        OnWordListChanged?.Invoke();
+
         if (wordList.Count == 0)
         {
             Die();
@@ -45,4 +61,11 @@ public class Monster : MonoBehaviour
         Destroy(gameObject);
     }
 
+    public string GetWordAtIndex(int index)
+    {
+        if (index < 0 || index >= wordList.Count)
+            return null;
+
+        return wordList[index];
+    }
 }

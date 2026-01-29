@@ -22,21 +22,21 @@ public class UIController : MonoBehaviour
 
     private void HandleWordUpdate(string word, int index)
     {
-        gameplayUI.UpdateWordUI(word, index);
+        //gameplayUI.UpdateWordUI(word, index);
     }
 
     private void HandleWordCompleted()
     {
-        gameplayUI.ShowWordCompleted();
+        //gameplayUI.ShowWordCompleted();
     }
 
     private void HandleFirstCharMiss()
     {
-        gameplayUI.ShowFirstCharMiss();
+        //gameplayUI.ShowFirstCharMiss();
     }
 
     private void HandleMidCharMiss()
     {
-        gameplayUI.ShowMidCharMiss();
+        //gameplayUI.ShowMidCharMiss();
     }
 }
