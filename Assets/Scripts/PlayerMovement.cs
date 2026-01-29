@@ -3,22 +3,40 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float speed = 5f;
+    private Animator anim;
+    private SpriteRenderer sr;
 
+    private void Start()
+    {
+        anim = GetComponent<Animator>();
+        sr = GetComponent<SpriteRenderer>();
+
+    }
     private void Update()
     {
-        if (!Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.RightShift))
-            return;
-
         float h = 0f;
         float v = 0f;
+        bool isMoving = false;
 
-        if (Input.GetKey(KeyCode.A)) h = -1;
-        if (Input.GetKey(KeyCode.D)) h = 1;
-        if (Input.GetKey(KeyCode.S)) v = -1;
-        if (Input.GetKey(KeyCode.W)) v = 1;
+        if (Input.GetKey(KeyCode.LeftShift))
+        {
+            h = Input.GetAxisRaw("Horizontal");
+            v = Input.GetAxisRaw("Vertical");
 
-        Vector3 move = new Vector3(h, v, 0);
-        transform.position += move.normalized * speed * Time.deltaTime;
+            Vector2 move = new Vector2(h, v).normalized;
+            transform.position += (Vector3)(move * speed * Time.deltaTime);
+
+            isMoving = move.magnitude > 0;
+        }
+
+        // Flip using SpriteRenderer
+        if (h > 0)
+            sr.flipX = true;
+        else if (h < 0)
+            sr.flipX = false;
+
+        // Animation control
+        anim.speed = isMoving ? 1 : 0;
 
     }
 }
