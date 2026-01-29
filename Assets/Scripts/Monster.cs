@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Monster : MonoBehaviour
@@ -12,6 +13,19 @@ public class Monster : MonoBehaviour
     private Color originalColor;
 
     [SerializeField] private MonsterWorldUI wordUI;
+
+    [SerializeField] private float moveSpeed = 2f;
+    [SerializeField] private float stopDistance = 1.5f;
+
+    private Transform player;
+
+    [SerializeField] private int contactDamage = 10;
+    [SerializeField] private float damageCooldown = 1f;
+    [SerializeField] private float separationRadius = 1.2f;
+    [SerializeField] private float separationForce = 2f;
+
+
+    private float lastDamageTime;
 
     private void Awake()
     {
@@ -30,13 +44,68 @@ public class Monster : MonoBehaviour
         TypingSystem.OnWordUpdate -= HandleWordProgress;
     }
 
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if (!other.CompareTag("Player")) return;
+
+        if (Time.time - lastDamageTime < damageCooldown) return;
+
+        if (PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.TakeDamage(contactDamage);
+            lastDamageTime = Time.time;
+        }
+    }
+
+
     private void Start()
     {
+        player = GameObject.FindGameObjectWithTag("Player")?.transform;
+
         if (wordUI != null)
         {
             wordUI.Init(this);
             OnWordListChanged += wordUI.UpdateUI;
         }
+    }
+
+    private void Update()
+    {
+        MoveTowardPlayer();
+    }
+    private void MoveTowardPlayer()
+    {
+        if (player == null) return;
+
+        Vector2 directionToPlayer = (player.position - transform.position).normalized;
+        Vector2 separation = GetSeparationVector();
+
+        Vector2 finalDirection = (directionToPlayer + separation).normalized;
+
+        float distance = Vector2.Distance(transform.position, player.position);
+
+        if (distance > stopDistance)
+        {
+            transform.position += (Vector3)(finalDirection * moveSpeed * Time.deltaTime);
+        }
+    }
+
+    private Vector2 GetSeparationVector()
+    {
+        Collider2D[] nearby = Physics2D.OverlapCircleAll(transform.position, separationRadius);
+
+        Vector2 separationMove = Vector2.zero;
+
+        foreach (Collider2D col in nearby)
+        {
+            if (col.gameObject == gameObject) continue;
+            if (!col.CompareTag("Monster")) continue;
+
+            Vector2 diff = transform.position - col.transform.position;
+            separationMove += diff.normalized / diff.magnitude;
+        }
+
+        return separationMove * separationForce;
     }
 
     public string GetCurrentWord()
@@ -82,4 +151,5 @@ public class Monster : MonoBehaviour
 
         return wordList[index];
     }
+
 }
