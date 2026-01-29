@@ -8,11 +8,6 @@ public class TargetSystem : MonoBehaviour
     private List<Monster> monsters = new List<Monster>();
     private int currentIndex = -1;
 
-    private void Start()
-    {
-        RefreshMonsterList();
-    }
-
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Tab))
@@ -21,20 +16,40 @@ public class TargetSystem : MonoBehaviour
         }
     }
 
-    public void RefreshMonsterList()
+    public void RegisterMonster(Monster monster)
     {
-        Monster[] found = FindObjectsOfType<Monster>();
-        monsters = new List<Monster>(found);
+        if (!monsters.Contains(monster))
+            monsters.Add(monster);
+    }
+
+    public void UnregisterMonster(Monster monster)
+    {
+        int removedIndex = monsters.IndexOf(monster);
+
+        if (removedIndex == -1) return;
+
+        monsters.RemoveAt(removedIndex);
+
+        if (monster == CurrentTarget)
+        {
+            // adjust index so cycling continues smoothly
+            if (removedIndex <= currentIndex)
+                currentIndex--;
+
+            CycleTarget();
+        }
+    }
+
+
+    private void CycleTarget()
+    {
+        CleanList();
 
         if (monsters.Count == 0)
         {
-            CurrentTarget = null;
-            currentIndex = -1;
+            ClearTarget();
+            return;
         }
-    }
-    private void CycleTarget()
-    {
-        if (monsters.Count == 0) return;
 
         currentIndex++;
 
@@ -45,28 +60,33 @@ public class TargetSystem : MonoBehaviour
     }
 
 
-    public void SetTarget(Monster monster)
+    private void SetTarget(Monster newTarget)
     {
-        CurrentTarget = monster;
-        CurrentTarget.SetHighlight(true);
-        FindObjectOfType<TypingSystem>()?.UpdateWordFromTarget();
+        if (CurrentTarget != null)
+            CurrentTarget.SetHighlight(false);
 
-        Debug.Log("Targeting: " + monster.name);
+        CurrentTarget = newTarget;
+
+        if (CurrentTarget != null)
+        {
+            CurrentTarget.SetHighlight(true);
+            //FindObjectOfType<TypingSystem>()?.UpdateWordFromTarget();
+            Debug.Log("Targeting: " + newTarget.name);
+        }
     }
 
-    public void RemoveMonster(Monster monster)
+    private void ClearTarget()
     {
-        if (monsters.Contains(monster))
-        {
-            monsters.Remove(monster);
+        if (CurrentTarget != null)
+            CurrentTarget.SetHighlight(false);
 
-            if (monster == CurrentTarget)
-            {
-                CurrentTarget = null;
-                currentIndex = -1;
-                CycleTarget();
-            }
-        }
+        CurrentTarget = null;
+        currentIndex = -1;
+    }
+
+    private void CleanList()
+    {
+        monsters.RemoveAll(m => m == null);
     }
 
 }

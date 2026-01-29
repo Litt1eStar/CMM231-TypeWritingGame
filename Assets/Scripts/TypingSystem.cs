@@ -13,6 +13,8 @@ public class TypingSystem : MonoBehaviour
     private string currentWordProgression;
 
     private Monster CurrentMonster => TargetSystem.CurrentTarget;
+    private Monster lastTarget;
+
 
     private void Start() {
         currentWord = "hello";
@@ -24,7 +26,12 @@ public class TypingSystem : MonoBehaviour
 
     private void Update()
     {
-        Debug.Log(currentWord);
+        if (CurrentMonster != lastTarget)
+        {
+            OnTargetChanged();
+            lastTarget = CurrentMonster;
+        }
+
     }
     private void OnEnable() {
         KeyboardInputManager.OnCharInput += HandleChar;
@@ -32,7 +39,21 @@ public class TypingSystem : MonoBehaviour
 
     private void OnDisable() {
         KeyboardInputManager.OnCharInput -= HandleChar;
-    } 
+    }
+
+    private void OnTargetChanged()
+    {
+        if (CurrentMonster == null)
+        {
+            currentWord = "";
+            ResetWord();
+            return;
+        }
+
+        currentWord = CurrentMonster.GetCurrentWord();
+        ResetWord();
+        OnWordUpdate?.Invoke(currentWord, currentIndex);
+    }
 
     private void HandleChar(char input)
     {

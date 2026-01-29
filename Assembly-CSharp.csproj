@@ -67,6 +67,7 @@
     <Compile Include="Assets\Scripts\TypingSystem.cs" />
     <Compile Include="Assets\Scripts\GameplayUI.cs" />
     <Compile Include="Assets\Scripts\UIController.cs" />
+    <Compile Include="Assets\Scripts\MonsterSpawner.cs" />
     <Compile Include="Assets\Scripts\KeyboardInputManager.cs" />
     <Compile Include="Assets\Scripts\PlayerMovement.cs" />
     <Compile Include="Assets\MonsterWorldUI.cs" />

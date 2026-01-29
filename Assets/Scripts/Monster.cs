@@ -7,12 +7,21 @@ public class Monster : MonoBehaviour
     public event Action OnWordListChanged;
 
     public List<string> wordList = new List<string>();
+
     private SpriteRenderer sr;
     private Color originalColor;
 
     [SerializeField] private MonsterWorldUI wordUI;
+
+    private void Awake()
+    {
+        sr = GetComponent<SpriteRenderer>();
+        originalColor = sr.color;
+    }
+
     private void OnEnable()
     {
+        FindObjectOfType<TargetSystem>()?.RegisterMonster(this);
         TypingSystem.OnWordUpdate += HandleWordProgress;
     }
 
@@ -30,12 +39,6 @@ public class Monster : MonoBehaviour
         }
     }
 
-    private void Awake()
-    {
-        sr = GetComponent<SpriteRenderer>();
-        originalColor = sr.color;
-    }
-
     public string GetCurrentWord()
     {
         if (wordList.Count == 0) return null;
@@ -47,7 +50,6 @@ public class Monster : MonoBehaviour
         sr.color = state ? Color.red : originalColor;
     }
 
-
     public void CompleteWord()
     {
         if (wordList.Count > 0)
@@ -56,14 +58,12 @@ public class Monster : MonoBehaviour
         OnWordListChanged?.Invoke();
 
         if (wordList.Count == 0)
-        {
             Die();
-        }
     }
+
     private void HandleWordProgress(string word, int index)
     {
         if (TargetSystem.CurrentTarget != this) return;
-
         wordUI.UpdateProgress(word, index);
     }
 
@@ -71,8 +71,7 @@ public class Monster : MonoBehaviour
     {
         Debug.Log(name + " died!");
 
-        FindObjectOfType<TargetSystem>()?.RemoveMonster(this);
-
+        FindObjectOfType<TargetSystem>()?.UnregisterMonster(this);
         Destroy(gameObject);
     }
 
