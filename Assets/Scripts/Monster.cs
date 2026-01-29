@@ -11,6 +11,15 @@ public class Monster : MonoBehaviour
     private Color originalColor;
 
     [SerializeField] private MonsterWorldUI wordUI;
+    private void OnEnable()
+    {
+        TypingSystem.OnWordUpdate += HandleWordProgress;
+    }
+
+    private void OnDisable()
+    {
+        TypingSystem.OnWordUpdate -= HandleWordProgress;
+    }
 
     private void Start()
     {
@@ -50,6 +59,12 @@ public class Monster : MonoBehaviour
         {
             Die();
         }
+    }
+    private void HandleWordProgress(string word, int index)
+    {
+        if (TargetSystem.CurrentTarget != this) return;
+
+        wordUI.UpdateProgress(word, index);
     }
 
     private void Die()

@@ -22,5 +22,15 @@ public class MonsterWorldUI : MonoBehaviour
         word1Text.fontSize = 5;
         word2Text.fontSize = 3;
     }
+    public void UpdateProgress(string word, int index)
+    {
+        if (string.IsNullOrEmpty(word)) return;
+
+        string typed = word.Substring(0, index);
+        string remaining = word.Substring(index);
+
+        word1Text.text = $"<color=green>{typed}</color>{remaining}";
+    }
+
 
 }
