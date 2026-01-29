@@ -3,14 +3,27 @@ using UnityEngine;
 
 public class TypingSystem : MonoBehaviour 
 {
+    public static event Action<string, int> OnWordUpdate;
+    public static event Action OnWordCompleted;
+    public static event Action OnFirstCharMiss;
+    public static event Action OnMidCharMiss;
+
     private string currentWord;
     private int currentIndex;
     private string currentWordProgression;
+
+    private Monster CurrentMonster => TargetSystem.CurrentTarget;
 
     private void Start() {
         currentWord = "hello";
         currentWordProgression = "";
         currentIndex = 0;   
+        Debug.Log(currentWord);
+        UpdateWordFromTarget();
+    }
+
+    private void Update()
+    {
         Debug.Log(currentWord);
     }
     private void OnEnable() {
@@ -23,7 +36,13 @@ public class TypingSystem : MonoBehaviour
 
     private void HandleChar(char input)
     {
-        if(input == currentWord[currentIndex])
+        if (CurrentMonster == null) return;
+
+        if (currentIndex >= currentWord.Length) return;
+
+        Debug.Log(input);
+
+        if (input == currentWord[currentIndex])
         {
             HandleTypeCorrect(input);
         }
@@ -37,28 +56,54 @@ public class TypingSystem : MonoBehaviour
     {
         currentIndex++;
         currentWordProgression += c;
-        Debug.Log(currentWordProgression);
-        if(currentIndex == currentWord.Length)
+
+        OnWordUpdate?.Invoke(currentWord, currentIndex);
+
+        if (currentIndex == currentWord.Length)
         {
-            currentIndex = 0;
-            currentWordProgression = "";
-            Debug.Log("Completed Word");
+            OnWordCompleted?.Invoke();
+            CurrentMonster.CompleteWord();
+            UpdateWordFromTarget();
         }
+
     }
+
+    public void UpdateWordFromTarget()
+    {
+        if (CurrentMonster == null) return;
+
+        string newWord = CurrentMonster.GetCurrentWord();
+
+        if (string.IsNullOrEmpty(newWord)) return;
+
+        if (currentWord == newWord) return; // prevent reset spam
+
+        currentWord = newWord;
+        ResetWord();
+        OnWordUpdate?.Invoke(currentWord, currentIndex);
+
+    }
+
+
 
     private void HandleTypeIncorrect()
     {
-        if(currentIndex == 0)
+        if (currentIndex == 0)
         {
-            Debug.Log("Player Get DAMAGE");
-            currentWordProgression = "";
-            return;
+            OnFirstCharMiss?.Invoke();
         }
         else
         {
-            currentIndex--;
-            currentWordProgression = currentWordProgression.Remove(currentWordProgression.Length - 1, 1);
-            Debug.Log(currentWordProgression);
+            OnMidCharMiss?.Invoke();
         }
+
+        ResetWord();
+        OnWordUpdate?.Invoke(currentWord, currentIndex);
+    }
+
+    private void ResetWord()
+    {
+        currentIndex = 0;
+        currentWordProgression = "";
     }
 }
