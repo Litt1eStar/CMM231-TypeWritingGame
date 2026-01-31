@@ -59,11 +59,9 @@ public class TypingSystem : MonoBehaviour
 
     private void HandleChar(char input)
     {
+        if (PlayerMovement.IsMoving) return;
         if (CurrentMonster == null) return;
-
         if (currentIndex >= currentWord.Length) return;
-
-        Debug.Log(input);
 
         if (input == currentWord[currentIndex])
         {

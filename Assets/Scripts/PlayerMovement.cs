@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
+    public static bool IsMoving { get; private set; }
+
     [SerializeField] private float speed = 5f;
     private Animator anim;
     private SpriteRenderer sr;
@@ -28,6 +30,8 @@ public class PlayerMovement : MonoBehaviour
 
             isMoving = move.magnitude > 0;
         }
+
+        IsMoving = isMoving;
 
         // Flip sprite
         if (h > 0)
