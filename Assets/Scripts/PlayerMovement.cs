@@ -10,8 +10,8 @@ public class PlayerMovement : MonoBehaviour
     {
         anim = GetComponent<Animator>();
         sr = GetComponent<SpriteRenderer>();
-
     }
+
     private void Update()
     {
         float h = 0f;
@@ -29,14 +29,13 @@ public class PlayerMovement : MonoBehaviour
             isMoving = move.magnitude > 0;
         }
 
-        // Flip using SpriteRenderer
+        // Flip sprite
         if (h > 0)
             sr.flipX = true;
         else if (h < 0)
             sr.flipX = false;
 
-        // Animation control
-        anim.speed = isMoving ? 1 : 0;
-
+        // Animator control
+        anim.SetBool("isWalk", isMoving);
     }
 }

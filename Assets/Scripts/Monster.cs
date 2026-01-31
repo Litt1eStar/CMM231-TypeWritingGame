@@ -86,6 +86,11 @@ public class Monster : MonoBehaviour
     {
         MoveTowardPlayer();
     }
+    public void SetDifficulty(MonsterDifficulty diff)
+    {
+        difficulty = diff;
+        GenerateWords();
+    }
 
     private void GenerateWords()
     {

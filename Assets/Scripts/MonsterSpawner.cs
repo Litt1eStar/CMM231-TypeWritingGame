@@ -1,39 +1,71 @@
+using System.Collections;
 using UnityEngine;
 
 public class MonsterSpawner : MonoBehaviour
 {
     [SerializeField] private GameObject monsterPrefab;
+    [SerializeField] private Transform[] spawnPoints;
     [SerializeField] private float spawnInterval = 3f;
-    [SerializeField] private int maxMonsters = 5;
-    [SerializeField] private float spawnRadius = 5f;
 
-    private float timer;
+    private int currentWave;
+    private bool spawning = false;
 
-    private void Update()
+    public void SetWave(int wave)
     {
-        timer += Time.deltaTime;
+        currentWave = wave;
+    }
 
-        if (timer >= spawnInterval)
+    public void StartSpawning()
+    {
+        spawning = true;
+        StartCoroutine(SpawnLoop());
+    }
+
+    public void StopSpawning()
+    {
+        spawning = false;
+        StopAllCoroutines();
+    }
+
+    private IEnumerator SpawnLoop()
+    {
+        while (spawning)
         {
-            TrySpawn();
-            timer = 0f;
+            SpawnMonster();
+            yield return new WaitForSeconds(spawnInterval);
         }
     }
 
-    private void TrySpawn()
+    private void SpawnMonster()
     {
-        Monster[] monsters = FindObjectsOfType<Monster>();
+        Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
 
-        if (monsters.Length >= maxMonsters)
-            return;
+        GameObject obj = Instantiate(monsterPrefab, spawnPoint.position, Quaternion.identity);
+        Monster monster = obj.GetComponent<Monster>();
 
-        Vector3 spawnPos = GetRandomSpawnPosition();
-        Instantiate(monsterPrefab, spawnPos, Quaternion.identity);
+        monster.SetDifficulty(GetDifficultyForWave());
     }
 
-    private Vector3 GetRandomSpawnPosition()
+    private MonsterDifficulty GetDifficultyForWave()
     {
-        Vector2 randomCircle = Random.insideUnitCircle * spawnRadius;
-        return transform.position + new Vector3(randomCircle.x, randomCircle.y, 0);
+        float roll = Random.value;
+
+        switch (currentWave)
+        {
+            case 1:
+                return MonsterDifficulty.Easy;
+
+            case 2:
+                return roll < 0.7f ? MonsterDifficulty.Easy : MonsterDifficulty.Medium;
+
+            case 3:
+                return roll < 0.5f ? MonsterDifficulty.Easy : MonsterDifficulty.Medium;
+
+            case 4:
+                return roll < 0.5f ? MonsterDifficulty.Medium : MonsterDifficulty.Hard;
+
+            default:
+                return MonsterDifficulty.Easy;
+        }
     }
 }
