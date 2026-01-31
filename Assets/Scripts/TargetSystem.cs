@@ -7,6 +7,12 @@ public class TargetSystem : MonoBehaviour
 
     private List<Monster> monsters = new List<Monster>();
     private int currentIndex = -1;
+    private Transform player;
+
+    private void Start()
+    {
+        player = GameObject.FindGameObjectWithTag("Player")?.transform;
+    }
 
     private void Update()
     {
@@ -45,18 +51,42 @@ public class TargetSystem : MonoBehaviour
     {
         CleanList();
 
-        if (monsters.Count == 0)
+        if (monsters.Count == 0 || player == null)
         {
             ClearTarget();
             return;
         }
 
-        currentIndex++;
+        Monster nearest = GetNearestMonster();
 
-        if (currentIndex >= monsters.Count)
-            currentIndex = 0;
+        if (nearest != null)
+            SetTarget(nearest);
+    }
 
-        SetTarget(monsters[currentIndex]);
+    private Monster GetNearestMonster()
+    {
+        Monster nearest = null;
+        float minDistance = float.MaxValue;
+
+        foreach (Monster m in monsters)
+        {
+            if (m == null) continue;
+            if (m == CurrentTarget) continue; // skip current target
+
+            float dist = Vector2.Distance(player.position, m.transform.position);
+
+            if (dist < minDistance)
+            {
+                minDistance = dist;
+                nearest = m;
+            }
+        }
+
+        // fallback if only one monster exists
+        if (nearest == null && monsters.Count > 0)
+            nearest = monsters[0];
+
+        return nearest;
     }
 
 
