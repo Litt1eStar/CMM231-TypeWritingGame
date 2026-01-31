@@ -15,6 +15,8 @@ public class TypingSystem : MonoBehaviour
     private Monster CurrentMonster => TargetSystem.CurrentTarget;
     private Monster lastTarget;
 
+    [SerializeField] private TypingBullet bulletPrefab;
+    [SerializeField] private Transform firePoint;
 
     private void Start() {
         currentWord = "hello";
@@ -75,8 +77,13 @@ public class TypingSystem : MonoBehaviour
 
     private void HandleTypeCorrect(char c)
     {
+
         currentIndex++;
         currentWordProgression += c;
+
+        SpawnTypingBullet(c);
+        AudioManager.Instance?.PlayCharHit(UnityEngine.Random.Range(0.95f, 1.05f));
+
 
         OnWordUpdate?.Invoke(currentWord, currentIndex);
 
@@ -85,9 +92,32 @@ public class TypingSystem : MonoBehaviour
             OnWordCompleted?.Invoke();
             CurrentMonster.CompleteWord();
             UpdateWordFromTarget();
+            AudioManager.Instance?.PlayWordComplete();
         }
 
     }
+
+    private void SpawnTypingBullet(char c)
+    {
+        if (TargetSystem.CurrentTarget == null)
+            return;
+
+        TypingBullet bullet = Instantiate(
+            bulletPrefab,
+            firePoint.position,
+            Quaternion.identity
+        );
+
+        // Color logic (future crit-ready)
+        Color bulletColor = Color.cyan;
+
+        bullet.Init(
+            c,
+            TargetSystem.CurrentTarget.transform,
+            bulletColor
+        );
+    }
+
 
     public void UpdateWordFromTarget()
     {
@@ -120,6 +150,8 @@ public class TypingSystem : MonoBehaviour
 
         ResetWord();
         OnWordUpdate?.Invoke(currentWord, currentIndex);
+        AudioManager.Instance?.PlayError();
+
     }
 
     private void ResetWord()
