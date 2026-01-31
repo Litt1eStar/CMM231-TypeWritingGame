@@ -103,9 +103,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b075c203841aa4a4c93abcfe7ee20c8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  wordList:
-  - woody
-  - pinky
+  wordList: []
   wordUI: {fileID: 2875492663749967363}
   moveSpeed: 0.6
   stopDistance: 0.3
@@ -113,6 +111,9 @@ MonoBehaviour:
   damageCooldown: 1
   separationRadius: 1.2
   separationForce: 2
+  difficulty: 0
+  wordDatabase: {fileID: 11400000, guid: e9ae79f8db7c4b942b399530b58ff6f2, type: 2}
+  wordCount: 3
 --- !u!61 &3727814102485693215
 BoxCollider2D:
   m_ObjectHideFlags: 0

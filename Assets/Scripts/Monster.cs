@@ -3,6 +3,13 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
+public enum MonsterDifficulty
+{
+    Easy, //3-5 char
+    Medium, //5-8 char
+    Hard //8+ char
+}
+
 public class Monster : MonoBehaviour
 {
     public event Action OnWordListChanged;
@@ -23,6 +30,11 @@ public class Monster : MonoBehaviour
     [SerializeField] private float damageCooldown = 1f;
     [SerializeField] private float separationRadius = 1.2f;
     [SerializeField] private float separationForce = 2f;
+
+    [SerializeField] private MonsterDifficulty difficulty;
+    [SerializeField] private WordDatabase wordDatabase;
+    [SerializeField] private int wordCount = 3;
+
 
 
     private float lastDamageTime;
@@ -61,6 +73,7 @@ public class Monster : MonoBehaviour
     private void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
+        GenerateWords();
 
         if (wordUI != null)
         {
@@ -73,6 +86,14 @@ public class Monster : MonoBehaviour
     {
         MoveTowardPlayer();
     }
+
+    private void GenerateWords()
+    {
+        wordList = wordDatabase.GetRandomWords(difficulty, wordCount);
+        OnWordListChanged?.Invoke();
+    }
+
+
     private void MoveTowardPlayer()
     {
         if (player == null) return;
