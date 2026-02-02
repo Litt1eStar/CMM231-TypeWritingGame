@@ -27,6 +27,7 @@ public class BossMonster : Monster
     protected override void Start()
     {
         base.Start();
+        BossUI.Instance.Show(currentHP, maxHP);
         StartCoroutine(SpecialAttackLoop());
     }
 
@@ -51,6 +52,7 @@ public class BossMonster : Monster
 
     private void Die()
     {
+        BossUI.Instance.Hide();
         StopAllCoroutines();
         Destroy(gameObject);
         // Trigger win / next wave

@@ -30,13 +30,13 @@ public class MonsterSpawner : MonoBehaviour
     {
         spawning = true;
         StopAllCoroutines();
+        CancelInvoke();
 
         switch (currentWave)
         {
             case 1:
             case 2:
-                SpawnBoss();
-                //InvokeRepeating(nameof(SpawnNormalMonster), 0f, spawnInterval);
+                InvokeRepeating(nameof(SpawnNormalMonster), 0f, spawnInterval);
                 break;
 
             case 3:
@@ -53,6 +53,7 @@ public class MonsterSpawner : MonoBehaviour
     {
         spawning = false;
         StopAllCoroutines();
+        CancelInvoke();
     }
     private void SpawnNormalMonster()
     {

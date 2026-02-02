@@ -107,7 +107,7 @@ MonoBehaviour:
   difficulty: 2
   monsterType: 2
   wordUI: {fileID: 2236992365671277282}
-  moveSpeed: 2
+  moveSpeed: 0.5
   stopDistance: 1.5
   contactDamage: 10
   damageCooldown: 1
@@ -115,9 +115,9 @@ MonoBehaviour:
   separationForce: 2
   wordDatabase: {fileID: 11400000, guid: e9ae79f8db7c4b942b399530b58ff6f2, type: 2}
   wordCount: 3
-  maxHP: 50
+  maxHP: 20
   damagePerWord: 10
-  specialCooldown: 8
+  specialCooldown: 15
   qteTimeLimit: 10
   playerStat: {fileID: 0}
 --- !u!61 &7381706248514218364
