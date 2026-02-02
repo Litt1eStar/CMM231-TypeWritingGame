@@ -49,6 +49,13 @@ public class Monster : MonoBehaviour
 
     private float lastDamageTime;
 
+    public void Init(MonsterDifficulty diff, int customWordCount)
+    {
+        difficulty = diff;
+        wordCount = customWordCount;
+        GenerateWords();
+    }
+
     private void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
@@ -83,7 +90,6 @@ public class Monster : MonoBehaviour
     private void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
-        GenerateWords();
 
         if (wordUI != null)
         {

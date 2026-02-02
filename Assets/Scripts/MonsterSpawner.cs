@@ -28,7 +28,7 @@ public class MonsterSpawner : MonoBehaviour
     public void StartSpawning()
     {
         spawning = true;
-        CancelInvoke();
+        StopAllCoroutines();
 
         switch (currentWave)
         {
@@ -51,7 +51,7 @@ public class MonsterSpawner : MonoBehaviour
     public void StopSpawning()
     {
         spawning = false;
-        CancelInvoke();
+        StopAllCoroutines();
     }
     private void SpawnNormalMonster()
     {
@@ -108,12 +108,7 @@ public class MonsterSpawner : MonoBehaviour
 
         Monster monster = monsterGO.GetComponent<Monster>();
         monster.monsterType = MonsterType.MiniBoss;
-        monster.difficulty = MonsterDifficulty.Hard;
-
-        monster.wordList = wordDatabase.GetRandomWords(
-            MonsterDifficulty.Hard,
-            7 // MINI-BOSS HP
-        );
+        monster.Init(MonsterDifficulty.Hard, 7);
     }
 
     private void SpawnHardMonster()
@@ -131,6 +126,7 @@ public class MonsterSpawner : MonoBehaviour
 
         Monster monster = bossGO.GetComponent<Monster>();
         monster.monsterType = MonsterType.Boss;
+        monster.Init(MonsterDifficulty.Hard, 15);
 
         // Boss logic later: 150 HP = 15 words handled elsewhere
     }
