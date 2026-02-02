@@ -12,18 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b379ab58349e9a345803d4974b3508ab, type: 3}
   m_Name: WordDatabase
   m_EditorClassIdentifier: 
-  easyWords:
-  - cat
-  - dog
-  - hat
-  - run
-  - numb
-  - dumb
-  - push
-  mediumWords:
-  - house
-  - horse
-  - sword
-  - magic
-  - execute
+  easyFile: {fileID: 4900000, guid: 95e04ce175a74194aa16304e69e12f9d, type: 3}
+  mediumFile: {fileID: 4900000, guid: e81c5f630cdeed14f910f94de76d62c9, type: 3}
+  hardFile: {fileID: 4900000, guid: 9049e54fa1e02f54e98c8240d963bcfe, type: 3}
+  easyWords: []
+  mediumWords: []
   hardWords: []

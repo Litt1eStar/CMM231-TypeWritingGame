@@ -31,7 +31,7 @@ public class Monster : MonoBehaviour
     [SerializeField] private float separationRadius = 1.2f;
     [SerializeField] private float separationForce = 2f;
 
-    [SerializeField] private MonsterDifficulty difficulty;
+    public MonsterDifficulty difficulty;
     [SerializeField] private WordDatabase wordDatabase;
     [SerializeField] private int wordCount = 3;
 

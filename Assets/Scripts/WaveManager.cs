@@ -33,13 +33,14 @@ public class WaveManager : MonoBehaviour
         if (!waveActive) return;
 
         timer -= Time.deltaTime;
-        Debug.Log(timer);
+        UIManager.Instance?.UpdateTimer(timer);
 
         if (timer <= 0f)
         {
             EndWave();
         }
     }
+
 
     private void StartNextWave()
     {
@@ -56,9 +57,13 @@ public class WaveManager : MonoBehaviour
         timer = waveDuration;
         waveActive = true;
 
+        UIManager.Instance?.SetWave(currentWave);
+        UIManager.Instance?.UpdateTimer(timer);
+
         spawner.SetWave(currentWave);
         spawner.StartSpawning();
     }
+
 
     private void EndWave()
     {
@@ -71,6 +76,7 @@ public class WaveManager : MonoBehaviour
         if (currentWave < maxWaves)
             nextWavePanel.SetActive(true);
     }
+
 
     public void OnPlayerReady()
     {

@@ -29,7 +29,9 @@ public class PlayerStats : MonoBehaviour
             sr = GetComponent<SpriteRenderer>();
 
         originalColor = sr.color;
+        UIManager.Instance?.UpdateHP(currentHealth, maxHealth);
     }
+
 
     public void TakeDamage(int amount)
     {
@@ -46,6 +48,9 @@ public class PlayerStats : MonoBehaviour
         {
             Die();
         }
+
+        UIManager.Instance?.UpdateHP(currentHealth, maxHealth);
+
     }
 
     private IEnumerator DamageFlash()
