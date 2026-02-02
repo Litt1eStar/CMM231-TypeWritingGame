@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -10,11 +11,21 @@ public enum MonsterDifficulty
     Hard //8+ char
 }
 
+public enum MonsterType
+{
+    Normal,
+    MiniBoss,
+    Boss
+}
+
+
 public class Monster : MonoBehaviour
 {
     public event Action OnWordListChanged;
 
     public List<string> wordList = new List<string>();
+    public MonsterDifficulty difficulty;
+    public MonsterType monsterType = MonsterType.Normal;
 
     private SpriteRenderer sr;
     private Color originalColor;
@@ -31,7 +42,6 @@ public class Monster : MonoBehaviour
     [SerializeField] private float separationRadius = 1.2f;
     [SerializeField] private float separationForce = 2f;
 
-    public MonsterDifficulty difficulty;
     [SerializeField] private WordDatabase wordDatabase;
     [SerializeField] private int wordCount = 3;
 
@@ -94,8 +104,11 @@ public class Monster : MonoBehaviour
 
     private void GenerateWords()
     {
+        if (wordDatabase == null) return;
+
         wordList = wordDatabase.GetRandomWords(difficulty, wordCount);
         OnWordListChanged?.Invoke();
+
     }
 
 
@@ -150,6 +163,7 @@ public class Monster : MonoBehaviour
         if (wordList.Count > 0)
             wordList.RemoveAt(0);
 
+        OnWordCompleted();
         OnWordListChanged?.Invoke();
 
         if (wordList.Count == 0)
@@ -170,12 +184,24 @@ public class Monster : MonoBehaviour
         Destroy(gameObject);
     }
 
+    public void OnWordCompleted()
+    {
+        StartCoroutine(HitFlash());
+    }
+
     public string GetWordAtIndex(int index)
     {
         if (index < 0 || index >= wordList.Count)
             return null;
 
         return wordList[index];
+    }
+
+    private IEnumerator HitFlash()
+    {
+        sr.color = Color.white;
+        yield return new WaitForSeconds(0.1f);
+        sr.color = originalColor;
     }
 
 }

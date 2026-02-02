@@ -95,5 +95,4 @@ public class WaveManager : MonoBehaviour
 
         TargetSystem.CurrentTarget = null;
     }
-
 }

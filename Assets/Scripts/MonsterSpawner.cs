@@ -1,3 +1,4 @@
+﻿using System.Collections;
 using UnityEngine;
 
 public class MonsterSpawner : MonoBehaviour
@@ -6,6 +7,8 @@ public class MonsterSpawner : MonoBehaviour
     [SerializeField] private GameObject easyMonsterPrefab;
     [SerializeField] private GameObject mediumMonsterPrefab;
     [SerializeField] private GameObject hardMonsterPrefab;
+    [SerializeField] private GameObject miniBossPrefab;
+    [SerializeField] private GameObject bossPrefab;
 
     [Header("Spawn Settings")]
     [SerializeField] private float spawnInterval = 2f;
@@ -25,15 +28,45 @@ public class MonsterSpawner : MonoBehaviour
     public void StartSpawning()
     {
         spawning = true;
-        InvokeRepeating(nameof(SpawnMonster), 0f, spawnInterval);
+        CancelInvoke();
+
+        switch (currentWave)
+        {
+            case 1:
+            case 2:
+                SpawnWave3();
+                //InvokeRepeating(nameof(SpawnNormalMonster), 0f, spawnInterval);
+                break;
+
+            case 3:
+                SpawnWave3();
+                break;
+
+            case 4:
+                SpawnBoss();
+                break;
+        }
     }
 
     public void StopSpawning()
     {
         spawning = false;
-        CancelInvoke(nameof(SpawnMonster));
+        CancelInvoke();
+    }
+    private void SpawnNormalMonster()
+    {
+        MonsterDifficulty difficulty = GetDifficultyForWave();
+
+        GameObject prefab = GetPrefab(difficulty);
+        Transform spawnPoint = GetRandomSpawnPoint();
+
+        GameObject monsterGO = Instantiate(prefab, spawnPoint.position, Quaternion.identity);
+        Monster monster = monsterGO.GetComponent<Monster>();
+
+        monster.SetDifficulty(difficulty);
     }
 
+    /*
     private void SpawnMonster()
     {
         MonsterDifficulty difficulty = GetDifficultyForWave();
@@ -48,6 +81,60 @@ public class MonsterSpawner : MonoBehaviour
         int wordCount = GetWordCountByDifficulty(difficulty);
         monster.wordList = wordDatabase.GetRandomWords(difficulty, wordCount);
     }
+    */
+
+    private void SpawnWave3()
+    {
+        StartCoroutine(SpawnWave3Routine());
+    }
+    private IEnumerator SpawnWave3Routine()
+    {
+        SpawnMiniBoss();
+
+        yield return new WaitForSeconds(3f);
+
+        for (int i = 0; i < 3; i++)
+        {
+            SpawnHardMonster();
+            yield return new WaitForSeconds(5f);
+        }
+    }
+
+
+    private void SpawnMiniBoss()
+    {
+        Transform spawnPoint = GetRandomSpawnPoint();
+        GameObject monsterGO = Instantiate(miniBossPrefab, spawnPoint.position, Quaternion.identity);
+
+        Monster monster = monsterGO.GetComponent<Monster>();
+        monster.monsterType = MonsterType.MiniBoss;
+        monster.difficulty = MonsterDifficulty.Hard;
+
+        monster.wordList = wordDatabase.GetRandomWords(
+            MonsterDifficulty.Hard,
+            7 // MINI-BOSS HP
+        );
+    }
+
+    private void SpawnHardMonster()
+    {
+        Transform spawnPoint = GetRandomSpawnPoint();
+        GameObject monsterGO = Instantiate(hardMonsterPrefab, spawnPoint.position, Quaternion.identity);
+
+        Monster monster = monsterGO.GetComponent<Monster>();
+        monster.SetDifficulty(MonsterDifficulty.Hard);
+    }
+    private void SpawnBoss()
+    {
+        Transform spawnPoint = GetRandomSpawnPoint();
+        GameObject bossGO = Instantiate(bossPrefab, spawnPoint.position, Quaternion.identity);
+
+        Monster monster = bossGO.GetComponent<Monster>();
+        monster.monsterType = MonsterType.Boss;
+
+        // Boss logic later: 150 HP = 15 words handled elsewhere
+    }
+
 
     private GameObject GetPrefab(MonsterDifficulty difficulty)
     {
@@ -82,15 +169,14 @@ public class MonsterSpawner : MonoBehaviour
 
             case 2:
                 return roll < 70 ? MonsterDifficulty.Easy : MonsterDifficulty.Medium;
-
-            case 3:
-                return roll < 50 ? MonsterDifficulty.Easy : MonsterDifficulty.Medium;
-
-            case 4:
-                return roll < 50 ? MonsterDifficulty.Medium : MonsterDifficulty.Hard;
         }
 
         return MonsterDifficulty.Easy;
+    }
+
+    private Transform GetRandomSpawnPoint()
+    {
+        return spawnPoints[Random.Range(0, spawnPoints.Length)];
     }
 
 }

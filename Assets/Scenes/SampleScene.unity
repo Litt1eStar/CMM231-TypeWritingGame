@@ -2461,6 +2461,8 @@ MonoBehaviour:
   easyMonsterPrefab: {fileID: 36062217542725813, guid: a1ff68ea9c15cdd4c881478a6aacc583, type: 3}
   mediumMonsterPrefab: {fileID: 5253542183502227674, guid: 5beb34787a3b5324a9ad0e5df8ab8592, type: 3}
   hardMonsterPrefab: {fileID: 2118542987713560103, guid: 98dc46638ab25534cab078fd2925026e, type: 3}
+  miniBossPrefab: {fileID: 30231017637501051, guid: 034d0faef031a294ba6bfb7b8dfd3aa1, type: 3}
+  bossPrefab: {fileID: 193154246714270310, guid: 0332b2c728cd7714595e29a6d8f5186b, type: 3}
   spawnInterval: 3
   spawnPoints:
   - {fileID: 601608411}
