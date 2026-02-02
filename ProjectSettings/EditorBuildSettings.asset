@@ -6,8 +6,20 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
+    path: Assets/Scenes/GameplayScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/MainMenuScene.unity
+    guid: 3530ac54e9414754db2c7f7eb0611cda
+  - enabled: 1
+    path: Assets/Scenes/DifficultySelectionScene.unity
+    guid: 6b33898005795884aa48de42425793b1
+  - enabled: 1
+    path: Assets/Scenes/LosingScene.unity
+    guid: 4b7de8c80904fc245b73ebbd40696b1a
+  - enabled: 1
+    path: Assets/Scenes/WinningScene.unity
+    guid: 4865351d77798624c97f4e75d61d9d20
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
