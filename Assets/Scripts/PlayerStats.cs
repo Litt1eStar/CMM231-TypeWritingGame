@@ -79,6 +79,7 @@ public class PlayerStats : MonoBehaviour
     {
         Debug.Log("Player died!");
         OnPlayerDied?.Invoke();
+        SceneLoader.Instance?.LoadScene("LosingScene");
     }
 
 }

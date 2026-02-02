@@ -28,6 +28,7 @@ public class BossMonster : Monster
     {
         base.Start();
         BossUI.Instance.Show(currentHP, maxHP);
+        playerStat = PlayerStats.Instance;
         StartCoroutine(SpecialAttackLoop());
     }
 
@@ -55,6 +56,7 @@ public class BossMonster : Monster
         BossUI.Instance.Hide();
         StopAllCoroutines();
         WaveManager.Instance?.OnBossDefeated();
+        SceneLoader.Instance?.LoadScene("WinningScene");
         Destroy(gameObject);
         // Trigger win / next wave
     }
@@ -96,7 +98,8 @@ public class BossMonster : Monster
 
     private void OnQTEFail()
     {
-        playerStat.TakeDamage(1);
+        PlayerStats.Instance.TakeDamage(10);
+        Debug.LogWarning("QTE Fail");
         isUsingSpecial = false;
     }
 

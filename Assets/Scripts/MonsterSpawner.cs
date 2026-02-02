@@ -36,7 +36,8 @@ public class MonsterSpawner : MonoBehaviour
         {
             case 1:
             case 2:
-                InvokeRepeating(nameof(SpawnNormalMonster), 0f, spawnInterval);
+                SpawnBoss();
+                //InvokeRepeating(nameof(SpawnNormalMonster), 0f, spawnInterval);
                 break;
 
             case 3:
