@@ -29,7 +29,9 @@ public class PlayerStats : MonoBehaviour
             sr = GetComponent<SpriteRenderer>();
 
         originalColor = sr.color;
-        UIManager.Instance?.UpdateHP(currentHealth, maxHealth);
+
+        UIManager.Instance?.InitHearts(maxHealth);
+        UIManager.Instance?.UpdateHearts(currentHealth);
     }
 
 
@@ -43,13 +45,12 @@ public class PlayerStats : MonoBehaviour
         Debug.Log("Player HP: " + currentHealth);
 
         StartCoroutine(DamageFlash());
+        UIManager.Instance?.UpdateHearts(currentHealth);
 
         if (currentHealth <= 0)
         {
             Die();
         }
-
-        UIManager.Instance?.UpdateHP(currentHealth, maxHealth);
 
     }
 
