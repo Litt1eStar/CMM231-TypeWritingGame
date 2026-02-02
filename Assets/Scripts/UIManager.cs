@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -45,5 +46,15 @@ public class UIManager : MonoBehaviour
     public void UpdateHP(int current, int max)
     {
         hpText.text = $"{current} / {max}";
+    }
+
+    public void HideTimer()
+    {
+        timerText.gameObject.SetActive(false);
+    }
+
+    public void ShowWinningPanel()
+    {
+        Debug.Log("Winning THE GAME");
     }
 }

@@ -34,7 +34,7 @@ public class QTEUI : MonoBehaviour
     {
         if (!isActive) return;
 
-        timer -= Time.deltaTime;
+        timer -= Time.unscaledDeltaTime;
         timerSlider.value = timer / timeLimit;
 
         if (timer <= 0f)

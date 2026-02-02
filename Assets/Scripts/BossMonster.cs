@@ -54,6 +54,7 @@ public class BossMonster : Monster
     {
         BossUI.Instance.Hide();
         StopAllCoroutines();
+        WaveManager.Instance?.OnBossDefeated();
         Destroy(gameObject);
         // Trigger win / next wave
     }

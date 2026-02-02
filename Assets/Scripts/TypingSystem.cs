@@ -200,6 +200,9 @@ public class TypingSystem : MonoBehaviour
             StopCoroutine(qteRoutine);
 
         isQTEActive = true;
+
+        TimeManager.Instance?.EnterQTE();
+
         qteSuccessCallback = onSuccess;
         qteFailCallback = onFail;
 
@@ -208,6 +211,7 @@ public class TypingSystem : MonoBehaviour
         OnWordUpdate?.Invoke(currentWord, currentIndex);
 
         QTEUI.Instance.StartQTE(word, timeLimit);
+        MusicManager.Instance?.EnterQTE();
 
         qteRoutine = StartCoroutine(QTERoutine(timeLimit));
     }
@@ -230,6 +234,9 @@ public class TypingSystem : MonoBehaviour
     public void EndQTE()
     {
         isQTEActive = false;
+
+        TimeManager.Instance?.ExitQTE();
+        MusicManager.Instance?.ExitQTE();
 
         qteSuccessCallback = null;
         qteFailCallback = null;

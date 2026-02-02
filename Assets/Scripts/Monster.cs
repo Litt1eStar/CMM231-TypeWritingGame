@@ -42,6 +42,7 @@ public class Monster : MonoBehaviour
     [SerializeField] private float separationRadius = 1.2f;
     [SerializeField] private float separationForce = 2f;
 
+    [SerializeField] private GameObject selector;
     [SerializeField] private WordDatabase wordDatabase;
     [SerializeField] private int wordCount = 3;
 
@@ -60,6 +61,9 @@ public class Monster : MonoBehaviour
     {
         sr = GetComponent<SpriteRenderer>();
         originalColor = sr.color;
+
+        if (selector != null)
+            selector.SetActive(false);
     }
 
     private void OnEnable()
@@ -161,7 +165,8 @@ public class Monster : MonoBehaviour
 
     public void SetHighlight(bool state)
     {
-        sr.color = state ? Color.red : originalColor;
+        if (selector != null)
+            selector.SetActive(state);
     }
 
     public void CompleteWord()

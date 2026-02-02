@@ -1,3 +1,4 @@
+﻿using System;
 using System.Collections;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ public class WaveManager : MonoBehaviour
     private int currentWave = 0;
     private float timer;
     private bool waveActive = false;
+    private bool isBossWave;
 
     [Header("Spawning")]
     [SerializeField] private MonsterSpawner spawner;
@@ -30,7 +32,7 @@ public class WaveManager : MonoBehaviour
 
     private void Update()
     {
-        if (!waveActive) return;
+        if (!waveActive || isBossWave) return;
 
         timer -= Time.deltaTime;
         UIManager.Instance?.UpdateTimer(timer);
@@ -54,11 +56,23 @@ public class WaveManager : MonoBehaviour
 
         Debug.Log("Wave " + currentWave + " Started");
 
-        timer = waveDuration;
+        isBossWave = (currentWave == 4);
+
         waveActive = true;
 
         UIManager.Instance?.SetWave(currentWave);
-        UIManager.Instance?.UpdateTimer(timer);
+
+        if (!isBossWave)
+        {
+            timer = waveDuration;
+            UIManager.Instance?.UpdateTimer(timer);
+        }
+        else
+        {
+            UIManager.Instance?.HideTimer();
+            MusicManager.Instance?.ChangeMusic(MusicManager.Instance.bossBGM);
+            Debug.Log("Change music");
+        }
 
         spawner.SetWave(currentWave);
         spawner.StartSpawning();
@@ -94,5 +108,10 @@ public class WaveManager : MonoBehaviour
         }
 
         TargetSystem.CurrentTarget = null;
+    }
+
+    public void OnBossDefeated()
+    {
+        UIManager.Instance?.ShowWinningPanel();
     }
 }
