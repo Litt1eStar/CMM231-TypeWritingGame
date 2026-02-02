@@ -65,6 +65,8 @@
     <Compile Include="Assets\Scripts\UIManager.cs" />
     <Compile Include="Assets\Scripts\WaveManager.cs" />
     <Compile Include="Assets\Scripts\TargetSystem.cs" />
+    <Compile Include="Assets\Scripts\BossMonster.cs" />
+    <Compile Include="Assets\Scripts\BossUI.cs" />
     <Compile Include="Assets\Scripts\TypingBullet.cs" />
     <Compile Include="Assets\Scripts\PlayerStats.cs" />
     <Compile Include="Assets\Scripts\Monster.cs" />
@@ -73,6 +75,7 @@
     <Compile Include="Assets\Scripts\UIController.cs" />
     <Compile Include="Assets\Scripts\WordDatabase.cs" />
     <Compile Include="Assets\Scripts\MonsterSpawner.cs" />
+    <Compile Include="Assets\Scripts\QTEUI.cs" />
     <Compile Include="Assets\Scripts\KeyboardInputManager.cs" />
     <Compile Include="Assets\Scripts\PlayerMovement.cs" />
     <Compile Include="Assets\Scripts\MusicManager.cs" />

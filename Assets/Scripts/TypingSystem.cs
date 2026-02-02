@@ -1,8 +1,11 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class TypingSystem : MonoBehaviour 
 {
+    public static TypingSystem Instance;
+
     public static event Action<string, int> OnWordUpdate;
     public static event Action OnWordCompleted;
     public static event Action OnFirstCharMiss;
@@ -18,6 +21,19 @@ public class TypingSystem : MonoBehaviour
     [SerializeField] private TypingBullet bulletPrefab;
     [SerializeField] private Transform firePoint;
 
+
+    private bool isQTEActive;
+    private Coroutine qteRoutine;
+    private Action qteSuccessCallback;
+    private Action qteFailCallback;
+
+    public bool IsQTEActive => isQTEActive;
+
+
+    private void Awake()
+    {
+        Instance = this;
+    }
     private void Start() {
         currentWord = "hello";
         currentWordProgression = "";
@@ -28,6 +44,8 @@ public class TypingSystem : MonoBehaviour
 
     private void Update()
     {
+        if (isQTEActive) return;
+
         if (CurrentMonster != lastTarget)
         {
             OnTargetChanged();
@@ -75,7 +93,6 @@ public class TypingSystem : MonoBehaviour
 
     private void HandleTypeCorrect(char c)
     {
-
         currentIndex++;
         currentWordProgression += c;
 
@@ -87,13 +104,28 @@ public class TypingSystem : MonoBehaviour
 
         if (currentIndex == currentWord.Length)
         {
-            OnWordCompleted?.Invoke();
-            CurrentMonster.CompleteWord();
-            UpdateWordFromTarget();
-            AudioManager.Instance?.PlayWordComplete();
+            HandleWordComplete();
         }
 
     }
+
+    private void HandleWordComplete()
+    {
+        OnWordCompleted?.Invoke();
+
+        if (isQTEActive)
+        {
+            qteSuccessCallback?.Invoke();
+            QTEUI.Instance?.EndQTE();
+            EndQTE();
+            return;
+        }
+
+        CurrentMonster?.CompleteWord();
+        UpdateWordFromTarget();
+        AudioManager.Instance?.PlayWordComplete();
+    }
+
 
     private void SpawnTypingBullet(char c)
     {
@@ -108,17 +140,16 @@ public class TypingSystem : MonoBehaviour
 
         // Color logic (future crit-ready)
         Color bulletColor = Color.cyan;
+        Transform target =
+            isQTEActive ? firePoint : TargetSystem.CurrentTarget.transform;
 
-        bullet.Init(
-            c,
-            TargetSystem.CurrentTarget.transform,
-            bulletColor
-        );
+        bullet.Init(c,target,bulletColor);
     }
 
 
     public void UpdateWordFromTarget()
     {
+        if (isQTEActive) return;
         if (CurrentMonster == null) return;
 
         string newWord = CurrentMonster.GetCurrentWord();
@@ -156,5 +187,53 @@ public class TypingSystem : MonoBehaviour
     {
         currentIndex = 0;
         currentWordProgression = "";
+    }
+
+    public void StartQTE(
+        string word,
+        float timeLimit,
+        Action onSuccess,
+        Action onFail
+    )
+    {
+        if (qteRoutine != null)
+            StopCoroutine(qteRoutine);
+
+        isQTEActive = true;
+        qteSuccessCallback = onSuccess;
+        qteFailCallback = onFail;
+
+        currentWord = word;
+        ResetWord();
+        OnWordUpdate?.Invoke(currentWord, currentIndex);
+
+        QTEUI.Instance.StartQTE(word, timeLimit);
+
+        qteRoutine = StartCoroutine(QTERoutine(timeLimit));
+    }
+    private IEnumerator QTERoutine(float timeLimit)
+    {
+        float timer = timeLimit;
+
+        while (timer > 0)
+        {
+            timer -= Time.deltaTime;
+            yield return null;
+        }
+
+        qteFailCallback?.Invoke();
+
+        QTEUI.Instance.EndQTE();
+        EndQTE();
+    }
+
+    public void EndQTE()
+    {
+        isQTEActive = false;
+
+        qteSuccessCallback = null;
+        qteFailCallback = null;
+
+        UpdateWordFromTarget();
     }
 }

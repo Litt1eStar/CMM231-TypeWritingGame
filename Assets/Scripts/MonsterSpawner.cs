@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MonsterSpawner : MonoBehaviour
@@ -34,7 +35,7 @@ public class MonsterSpawner : MonoBehaviour
         {
             case 1:
             case 2:
-                SpawnWave3();
+                SpawnBoss();
                 //InvokeRepeating(nameof(SpawnNormalMonster), 0f, spawnInterval);
                 break;
 
@@ -65,23 +66,6 @@ public class MonsterSpawner : MonoBehaviour
 
         monster.SetDifficulty(difficulty);
     }
-
-    /*
-    private void SpawnMonster()
-    {
-        MonsterDifficulty difficulty = GetDifficultyForWave();
-
-        GameObject prefab = GetPrefab(difficulty);
-        Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
-
-        GameObject monsterGO = Instantiate(prefab, spawnPoint.position, Quaternion.identity);
-
-        Monster monster = monsterGO.GetComponent<Monster>();
-
-        int wordCount = GetWordCountByDifficulty(difficulty);
-        monster.wordList = wordDatabase.GetRandomWords(difficulty, wordCount);
-    }
-    */
 
     private void SpawnWave3()
     {
@@ -124,11 +108,13 @@ public class MonsterSpawner : MonoBehaviour
         Transform spawnPoint = GetRandomSpawnPoint();
         GameObject bossGO = Instantiate(bossPrefab, spawnPoint.position, Quaternion.identity);
 
-        Monster monster = bossGO.GetComponent<Monster>();
-        monster.monsterType = MonsterType.Boss;
-        monster.Init(MonsterDifficulty.Hard, 15);
+        BossMonster boss = bossGO.GetComponent<BossMonster>();
 
-        // Boss logic later: 150 HP = 15 words handled elsewhere
+        boss.monsterType = MonsterType.Boss;
+        boss.Init(MonsterDifficulty.Hard, 15);
+
+        List<string> qteWords = wordDatabase.GetRandomWords(MonsterDifficulty.Hard, 5);
+        boss.SetQTEWords(qteWords);
     }
 
 

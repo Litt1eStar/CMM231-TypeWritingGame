@@ -56,7 +56,7 @@ public class Monster : MonoBehaviour
         GenerateWords();
     }
 
-    private void Awake()
+    protected virtual void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
         originalColor = sr.color;
@@ -87,7 +87,7 @@ public class Monster : MonoBehaviour
     }
 
 
-    private void Start()
+    protected virtual void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
 
@@ -190,7 +190,7 @@ public class Monster : MonoBehaviour
         Destroy(gameObject);
     }
 
-    public void OnWordCompleted()
+    public virtual void OnWordCompleted()
     {
         StartCoroutine(HitFlash());
     }

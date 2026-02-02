@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
 public class MonsterWorldUI : MonoBehaviour
@@ -12,6 +12,16 @@ public class MonsterWorldUI : MonoBehaviour
         monster = m;
         UpdateUI();
     }
+    private void OnEnable()
+    {
+        TypingSystem.OnWordUpdate += OnWordUpdate;
+    }
+
+    private void OnDisable()
+    {
+        TypingSystem.OnWordUpdate -= OnWordUpdate;
+    }
+
     public void UpdateUI()
     {
         if (monster == null) return;
@@ -32,5 +42,26 @@ public class MonsterWorldUI : MonoBehaviour
         word1Text.text = $"<color=green>{typed}</color>{remaining}";
     }
 
+    private void OnWordUpdate(string word, int index)
+    {
+        if (monster == null) return;
+
+        // 🔥 Hide monster UI during QTE
+        if (TypingSystem.Instance.IsQTEActive)
+        {
+            word1Text.gameObject.SetActive(false);
+            word2Text.gameObject.SetActive(false);
+            return;
+        }
+
+        word1Text.gameObject.SetActive(true);
+        word2Text.gameObject.SetActive(true);
+
+        // Only update if this monster is the current target
+        if (TargetSystem.CurrentTarget != monster)
+            return;
+
+        UpdateProgress(word, index);
+    }
 
 }
